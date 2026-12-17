@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appelier Framia — App Store Screenshot Maker for Mac</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --purple: #7B5EA7;
+      --purple-light: #9B7FC7;
+      --blue: #4A90D9;
+      --teal: #2DBFBF;
+      --bg: #0F0F14;
+      --bg2: #16161F;
+      --bg3: #1E1E2A;
+      --text: #F0EFF8;
+      --muted: #9B9AB0;
+      --border: rgba(255,255,255,0.08);
+      --radius: 18px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(15,15,20,0.78);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .nav-logo svg { flex-shrink: 0; }
+
+    nav a.cta-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 20px;
+      border-radius: 980px;
+      background: var(--purple);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+    nav a.cta-nav:hover { background: var(--purple-light); transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 900px;
+      height: 600px;
+      background: radial-gradient(ellipse at center, rgba(123,94,167,0.35) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 980px;
+      border: 1px solid rgba(123,94,167,0.5);
+      background: rgba(123,94,167,0.12);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--purple-light);
+      margin-bottom: 28px;
+    }
+
+    .badge-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--purple-light);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    h1 {
+      font-size: clamp(38px, 6vw, 72px);
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1.08;
+      max-width: 820px;
+      margin-bottom: 24px;
+    }
+
+    h1 span {
+      background: linear-gradient(135deg, #C084FC 0%, #818CF8 50%, #38BDF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 44px;
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 64px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 32px;
+      border-radius: 980px;
+      background: var(--purple);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 8px 32px rgba(123,94,167,0.4);
+    }
+    .btn-primary:hover {
+      background: var(--purple-light);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(123,94,167,0.5);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 15px 28px;
+      border-radius: 980px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    }
+    .btn-secondary:hover {
+      border-color: rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.09);
+      transform: translateY(-2px);
+    }
+
+    .price-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .price-note strong { color: var(--text); }
+
+    /* ── SCREENSHOTS ── */
+    .screenshots {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .screenshot-card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      transition: transform 0.3s, box-shadow 0.3s;
+      flex: 1 1 300px;
+      max-width: 360px;
+    }
+    .screenshot-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+    }
+    .screenshot-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* ── SECTION SHARED ── */
+    section { padding: 100px 24px; }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--purple-light);
+      margin-bottom: 14px;
+    }
+
+    h2 {
+      font-size: clamp(28px, 4vw, 48px);
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 18px;
+      color: var(--muted);
+      max-width: 560px;
+      line-height: 1.65;
+    }
+
+    /* ── FEATURES ── */
+    .features { background: var(--bg2); }
+
+    .features-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .features-header { text-align: center; margin-bottom: 64px; }
+    .features-header .section-sub { margin: 0 auto; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .feature-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .feature-card:hover {
+      border-color: rgba(123,94,167,0.4);
+      transform: translateY(-3px);
+    }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      background: rgba(123,94,167,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: -0.2px;
+    }
+
+    .feature-card p {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    /* ── TEMPLATES ── */
+    .templates { background: var(--bg); }
+
+    .templates-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .templates-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .template-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .chip {
+      padding: 7px 16px;
+      border-radius: 980px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      font-size: 14px;
+      color: var(--muted);
+      transition: border-color 0.2s, color 0.2s, background 0.2s;
+      cursor: default;
+    }
+    .chip:hover {
+      border-color: rgba(123,94,167,0.5);
+      color: var(--text);
+      background: rgba(123,94,167,0.1);
+    }
+    .chip.featured {
+      border-color: rgba(123,94,167,0.6);
+      background: rgba(123,94,167,0.15);
+      color: var(--purple-light);
+    }
+
+    /* ── PRICING ── */
+    .pricing { background: var(--bg2); }
+
+    .pricing-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .pricing-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 56px;
+      text-align: left;
+    }
+
+    .pricing-card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px;
+    }
+
+    .pricing-card.pro {
+      border-color: rgba(123,94,167,0.5);
+      background: rgba(123,94,167,0.07);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pricing-card.pro::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #C084FC, #818CF8, #38BDF8);
+    }
+
+    .pricing-card-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .pricing-card.pro .pricing-card-label { color: var(--purple-light); }
+
+    .pricing-price {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 4px;
+    }
+
+    .pricing-price sup {
+      font-size: 22px;
+      vertical-align: super;
+      font-weight: 600;
+    }
+
+    .pricing-price-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .pricing-divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 24px;
+    }
+
+    .pricing-features { list-style: none; }
+
+    .pricing-features li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15px;
+      color: var(--muted);
+      margin-bottom: 13px;
+    }
+
+    .pricing-features li.included { color: var(--text); }
+
+    .pricing-features li::before {
+      content: '✕';
+      flex-shrink: 0;
+      font-size: 12px;
+      margin-top: 3px;
+      color: #555;
+    }
+
+    .pricing-features li.included::before {
+      content: '✓';
+      color: #34D399;
+    }
+
+    .pricing-cta {
+      display: block;
+      margin-top: 32px;
+      text-align: center;
+      padding: 13px 24px;
+      border-radius: 980px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: 0.2s;
+    }
+
+    .pricing-card .pricing-cta {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .pricing-card .pricing-cta:hover {
+      background: rgba(255,255,255,0.12);
+    }
+
+    .pricing-card.pro .pricing-cta {
+      background: var(--purple);
+      border: none;
+      color: #fff;
+      box-shadow: 0 6px 24px rgba(123,94,167,0.4);
+    }
+    .pricing-card.pro .pricing-cta:hover {
+      background: var(--purple-light);
+      box-shadow: 0 10px 32px rgba(123,94,167,0.55);
+      transform: translateY(-1px);
+    }
+
+    /* ── LANGUAGES ── */
+    .languages { background: var(--bg); text-align: center; }
+
+    .languages-inner { max-width: 900px; margin: 0 auto; }
+
+    .lang-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 44px;
+    }
+
+    .lang-pill {
+      padding: 8px 18px;
+      border-radius: 980px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: var(--bg2);
+      text-align: center;
+      padding: 100px 24px;
+    }
+
+    .cta-banner-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .cta-banner h2 { margin-bottom: 20px; }
+
+    .cta-banner p {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 44px;
+    }
+
+    .mac-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 24px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg3);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .mac-badge svg { opacity: 0.6; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--bg);
+    }
+
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      nav { padding: 0 20px; }
+      .pricing-cards { grid-template-columns: 1fr; }
+      .templates-header { flex-direction: column; align-items: flex-start; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="28" height="28" rx="8" fill="url(#navgrad)"/>
+      <rect x="6" y="8" width="10" height="13" rx="2" fill="white" fill-opacity="0.9"/>
+      <rect x="12" y="11" width="10" height="13" rx="2" fill="white" fill-opacity="0.5"/>
+      <defs>
+        <linearGradient id="navgrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#9B7FC7"/>
+          <stop offset="1" stop-color="#4A90D9"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    Appelier Framia
+  </a>
+  <a class="cta-nav" href="https://apps.apple.com/app/id6837647160" target="_blank" rel="noopener">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L13 7L7 13M13 7H1" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Download Free
+  </a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+
+  <div class="badge">
+    <span class="badge-dot"></span>
+    Free · macOS 14+ · No subscription
+  </div>
+
+  <h1>Turn screenshots into<br><span>stunning App Store visuals</span></h1>
+
+  <p class="hero-sub">
+    Drop in your screenshots, pick a template, type a headline, and export every required size in one click. No Figma, no Sketch, no manual resizing.
+  </p>
+
+  <div class="hero-actions">
+    <a class="btn-primary" href="https://apps.apple.com/app/id6837647160" target="_blank" rel="noopener">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" fill="white"/></svg>
+      Download on the Mac App Store
+    </a>
+    <a class="btn-secondary" href="#features">
+      See features
+    </a>
+  </div>
+
+  <div class="screenshots">
+    <div class="screenshot-card">
+      <img src="626x392bb.webp" alt="Appelier Framia — template picker with Ocean, Aurora, Sunset and Midnight themes" />
+    </div>
+    <div class="screenshot-card">
+      <img src="626x392bb-2.webp" alt="Appelier Framia — text, background and device controls panel" />
+    </div>
+    <div class="screenshot-card">
+      <img src="626x392bb-3.webp" alt="Appelier Framia — one-click export panel for all App Store and Google Play sizes" />
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-inner">
+    <div class="features-header">
+      <div class="section-label">Features</div>
+      <h2>Everything a developer needs.<br>Nothing they don't.</h2>
+      <p class="section-sub">Appelier Framia is focused tooling — polished screenshots in minutes, not hours.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🖼️</div>
+        <h3>12 Pro Templates</h3>
+        <p>Ocean, Aurora, Sunset, Midnight, Mint, Teal Pop, Violet Tilt, Sand Serif, Citrus, Caption Below, Paper, and Graphite — all professionally designed.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Device Frames</h3>
+        <p>Frame any screenshot in an iPhone, Android phone, or tablet shell. Tilt, scale, and reposition the device on the canvas for a custom composition.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✏️</div>
+        <h3>Full Typography Control</h3>
+        <p>Write a headline and subtitle, then control font style (rounded, serif, monospaced), weight, size, alignment, and color — all in real time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>One-Click Bulk Export</h3>
+        <p>Export every required size at once: iPhone 6.9″, 6.5″, 5.5″, iPad 13″ and 12.9″, Android phone, and tablet — organized folders, ready to upload.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌍</div>
+        <h3>21 Languages</h3>
+        <p>Localize screenshots in English, Spanish, French, German, Japanese, Korean, Chinese, Arabic, and 13 more without leaving the app.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>Apple Intelligence Writing</h3>
+        <p>On macOS 26 and later, use on-device Apple Intelligence to write and translate headlines. No server, no account, no API key.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEMPLATES -->
+<section class="templates">
+  <div class="templates-inner">
+    <div class="templates-header">
+      <div>
+        <div class="section-label">Templates</div>
+        <h2>12 templates, one consistent look</h2>
+      </div>
+    </div>
+    <div class="template-chips">
+      <span class="chip featured">🌊 Ocean</span>
+      <span class="chip featured">🌌 Aurora</span>
+      <span class="chip featured">🌅 Sunset</span>
+      <span class="chip featured">🌙 Midnight</span>
+      <span class="chip">🌿 Mint</span>
+      <span class="chip">💠 Teal Pop</span>
+      <span class="chip">💜 Violet Tilt</span>
+      <span class="chip">🏖️ Sand Serif</span>
+      <span class="chip">🍋 Citrus</span>
+      <span class="chip">📝 Caption Below</span>
+      <span class="chip">📄 Paper</span>
+      <span class="chip">🖤 Graphite</span>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="pricing-inner">
+    <div class="section-label">Pricing</div>
+    <h2>Free to try. One payment to unlock.</h2>
+    <p class="section-sub" style="margin: 0 auto;">No subscription, no seat fees. Pay once and own it forever.</p>
+
+    <div class="pricing-cards">
+      <!-- FREE -->
+      <div class="pricing-card">
+        <div class="pricing-card-label">Free</div>
+        <div class="pricing-price">$0</div>
+        <div class="pricing-price-note">No credit card required</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li class="included">3 templates</li>
+          <li class="included">English only</li>
+          <li class="included">iPhone 6.9″ export</li>
+          <li>All 12 templates</li>
+          <li>21 languages</li>
+          <li>All export sizes</li>
+          <li>Watermark-free export</li>
+          <li>Apple Intelligence (macOS 26+)</li>
+        </ul>
+        <a class="pricing-cta" href="https://apps.apple.com/app/id6837647160" target="_blank" rel="noopener">Download Free</a>
+      </div>
+
+      <!-- PRO -->
+      <div class="pricing-card pro">
+        <div class="pricing-card-label">Pro</div>
+        <div class="pricing-price"><sup>$</sup>19<sup style="font-size:16px;vertical-align:super;font-weight:500">.99</sup></div>
+        <div class="pricing-price-note">One-time purchase · yours forever</div>
+        <div class="pricing-divider"></div>
+        <ul class="pricing-features">
+          <li class="included">All 12 templates</li>
+          <li class="included">All 21 languages</li>
+          <li class="included">All App Store &amp; Google Play sizes</li>
+          <li class="included">Watermark-free PNG &amp; JPEG export</li>
+          <li class="included">Apple Intelligence writing &amp; translation</li>
+          <li class="included">Future template updates</li>
+        </ul>
+        <a class="pricing-cta" href="https://apps.apple.com/app/id6837647160" target="_blank" rel="noopener">Get Appelier Framia Pro</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LANGUAGES -->
+<section class="languages">
+  <div class="languages-inner">
+    <div class="section-label">Localization</div>
+    <h2>Reach users in 21 languages</h2>
+    <p class="section-sub" style="margin: 0 auto;">Generate localized screenshots without leaving the app. Switch language, re-export, done.</p>
+    <div class="lang-grid">
+      <span class="lang-pill">🇺🇸 English</span>
+      <span class="lang-pill">🇪🇸 Spanish</span>
+      <span class="lang-pill">🇫🇷 French</span>
+      <span class="lang-pill">🇩🇪 German</span>
+      <span class="lang-pill">🇮🇹 Italian</span>
+      <span class="lang-pill">🇧🇷 Portuguese (Brazil)</span>
+      <span class="lang-pill">🇳🇱 Dutch</span>
+      <span class="lang-pill">🇷🇺 Russian</span>
+      <span class="lang-pill">🇺🇦 Ukrainian</span>
+      <span class="lang-pill">🇹🇷 Turkish</span>
+      <span class="lang-pill">🇵🇱 Polish</span>
+      <span class="lang-pill">🇯🇵 Japanese</span>
+      <span class="lang-pill">🇰🇷 Korean</span>
+      <span class="lang-pill">🇨🇳 Simplified Chinese</span>
+      <span class="lang-pill">🇹🇼 Traditional Chinese</span>
+      <span class="lang-pill">🇸🇦 Arabic</span>
+      <span class="lang-pill">🇮🇳 Hindi</span>
+      <span class="lang-pill">🇮🇩 Indonesian</span>
+      <span class="lang-pill">🇹🇭 Thai</span>
+      <span class="lang-pill">🇻🇳 Vietnamese</span>
+      <span class="lang-pill">🇸🇪 Swedish</span>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-banner">
+  <div class="cta-banner-inner">
+    <div class="section-label">Get started</div>
+    <h2>Ship better screenshots today</h2>
+    <p>Free to download. Three templates, one language, and iPhone 6.9″ export at no cost — upgrade when you're ready.</p>
+    <a class="btn-primary" href="https://apps.apple.com/app/id6837647160" target="_blank" rel="noopener" style="font-size:17px; padding: 16px 36px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" fill="white"/></svg>
+      Download on the Mac App Store
+    </a>
+    <div>
+      <div class="mac-badge" style="margin: 20px auto 0; width: fit-content;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" fill="currentColor"/></svg>
+        Requires macOS 14.0 or later · 1.1 MB · Free with in-app purchase
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="display:flex; align-items:center; gap:10px;">
+    <svg width="22" height="22" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="28" height="28" rx="7" fill="url(#footergrad)"/>
+      <rect x="6" y="8" width="10" height="13" rx="2" fill="white" fill-opacity="0.9"/>
+      <rect x="12" y="11" width="10" height="13" rx="2" fill="white" fill-opacity="0.5"/>
+      <defs>
+        <linearGradient id="footergrad" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#9B7FC7"/><stop offset="1" stop-color="#4A90D9"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <span>© 2025 Appelier Framia · Ramill Ibragimov</span>
+  </div>
+  <div style="display:flex; gap:24px; align-items:center;">
+    <a href="https://apps.apple.com/app/id6837647160" target="_blank" rel="noopener">Mac App Store</a>
+    <span>Graphics &amp; Design</span>
+    <span>4+ · 1.1 MB</span>
+  </div>
+</footer>
+
+</body>
+</html>
