@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ram4ik.github.io/AppelierFramiaPage/sitemap.xml
